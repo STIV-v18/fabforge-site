@@ -8,6 +8,8 @@ document.querySelectorAll('canvas[data-kind]').forEach(canvas => {
   const orange = '#ff773d', teal = '#ff853c';
   const wireButton=scene.querySelector('.wire'), range=scene.querySelector('[type=range]'), pct=scene.querySelector('output'), axes=scene.querySelectorAll('samp');
   let wire=false;
+  let light=document.documentElement.dataset.theme!=='dark';
+  window.addEventListener('themechange',()=>{light=document.documentElement.dataset.theme==='light';draw()});
   wireButton.onclick=()=>{wire=!wire;wireButton.setAttribute('aria-pressed',String(wire));draw()};
   scene.querySelector('.reset').onclick=()=>{elapsed=0;range.value=0;sync()};
   range.oninput=()=>{paused=true;elapsed=range.valueAsNumber*10.999;sync()};
@@ -17,7 +19,7 @@ document.querySelectorAll('canvas[data-kind]').forEach(canvas => {
     [x,y,z].forEach((value,i)=>axes[i].textContent=value.toFixed(1));
   }
   function box(x,y,w,h,color,r=5){ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(x,y,w,h,r);
-    if(wire){ctx.fillStyle='#13202a';ctx.fill();ctx.strokeStyle='#bbe4fa';ctx.lineWidth=1.35;ctx.stroke()}
+    if(wire){ctx.fillStyle=light?'#f5faff':'#13202a';ctx.fill();ctx.strokeStyle=light?'#205273':'#bbe4fa';ctx.lineWidth=1.35;ctx.stroke()}
     else {ctx.fill();if(h>14&&w>12){const g=ctx.createLinearGradient(x,y,x+w,y);g.addColorStop(0,'#0005');g.addColorStop(.15,'#fff2');g.addColorStop(.8,'#fff0');g.addColorStop(1,'#0005');ctx.fillStyle=g;ctx.fill();ctx.strokeStyle='#d5efff42';ctx.lineWidth=1;ctx.stroke()}}}
   function line(points,color,width=2){ctx.strokeStyle=color;ctx.lineWidth=width;ctx.lineJoin='round';ctx.lineCap='round';ctx.beginPath();points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.stroke();}
   function ellipse(x,y,rx,ry,color){ctx.fillStyle=color;ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.fill();}
@@ -28,11 +30,11 @@ document.querySelectorAll('canvas[data-kind]').forEach(canvas => {
     ctx.translate(-30,-42);
     ctx.scale(1.06,1.06);
     // Technical floor and soft machine shadow.
-    for(let i=0;i<13;i++)line([[140+i*60,460],[230+i*45,210]],'#ffffff07',1);
-    for(let i=0;i<7;i++)line([[140,220+i*40],[870,220+i*40]],'#ffffff07',1);
-    ellipse(500,472,320,34,'#00000045');
+    for(let i=0;i<13;i++)line([[140+i*60,460],[230+i*45,210]],light?'#35536512':'#ffffff07',1);
+    for(let i=0;i<7;i++)line([[140,220+i*40],[870,220+i*40]],light?'#35536512':'#ffffff07',1);
+    ellipse(500,472,320,34,light?'#17324b20':'#00000045');
     const print=kind==='printer';
-    const steel='#8697a4';
+    const steel=light?'#475e70':'#8697a4';
     ctx.save();
     ctx.strokeStyle=steel;ctx.fillStyle=steel;ctx.textAlign='center';ctx.font=canvas.clientWidth<540?'29px Consolas, monospace':'17px Consolas, monospace';
     function dimension(x,y,L,label,rotate=false){
@@ -46,8 +48,8 @@ document.querySelectorAll('canvas[data-kind]').forEach(canvas => {
     }
     dimension(205,105,590,'295');
     dimension(133,460,315,'157.5',true);
-    ctx.setLineDash([9,7]);line([[500,122],[500,495]],'#a6c6d955',1);ctx.setLineDash([]);
-    for(let i=0;i<3;i++){const dx=[40,-24,0][i],dy=[0,19,-42][i],col=[orange,'#9cc88a','#85bcfe'][i];line([[872,441],[872+dx,441+dy]],col,2);ctx.fillStyle=col;ctx.fillText('XYZ'[i],872+1.4*dx,446+1.4*dy)}
+    ctx.setLineDash([9,7]);line([[500,122],[500,495]],light?'#48678066':'#a6c6d955',1);ctx.setLineDash([]);
+    for(let i=0;i<3;i++){const dx=[40,-24,0][i],dy=[0,19,-42][i],col=(light?['#b44304','#207044','#235eab']:[orange,'#9cc88a','#85bcfe'])[i];line([[872,441],[872+dx,441+dy]],col,2);ctx.fillStyle=col;ctx.fillText('XYZ'[i],872+1.4*dx,446+1.4*dy)}
     ctx.restore();
     box(175,420,650,40,'#0c1014',12);box(195,460,58,14,'#303b44');box(748,460,58,14,'#303b44');
     box(210,160,20,260,'#424e58');box(770,160,20,260,'#424e58');
@@ -73,7 +75,7 @@ document.querySelectorAll('canvas[data-kind]').forEach(canvas => {
       telemetry((x-205)/2,70,count*1.55,progress);
       box(218,y-50,565,11,'#627480');box(x-24,y-73,48,53,'#242f39',8);box(x-15,y-64,30,9,teal,3);
       box(x-8,y-22,16,12,'#a3adb2',2);line([[x-6,y-9],[x,y],[x+6,y-9]],orange,4);
-      scene.querySelector('.caption span').textContent='Послойное построение детали';
+      scene.querySelector('.caption span').textContent='РџРѕСЃР»РѕР№РЅРѕРµ РїРѕСЃС‚СЂРѕРµРЅРёРµ РґРµС‚Р°Р»Рё';
     }else{
       const laser=kind==='laser';
       // Material slab, recessed cutting face, and accumulated toolpath.
@@ -94,14 +96,14 @@ document.querySelectorAll('canvas[data-kind]').forEach(canvas => {
         box(x-5,y-25,10,26,'#d7e0e5',1);line([[x-5,y-20],[x+5,y-13],[x-5,y-5]],'#748c9a',2);
         for(let i=0;i<9;i++){const a=t/230+i*2.4;box(x+Math.cos(a)*(12+i*3),y+Math.sin(a)*8,4,2,'#dab47b',1);}
       }
-      scene.querySelector('.caption span').textContent=laser?'Лазер проходит по контуру заготовки':'Фреза выбирает материал по траектории';
+      scene.querySelector('.caption span').textContent=laser?'Р›Р°Р·РµСЂ РїСЂРѕС…РѕРґРёС‚ РїРѕ РєРѕРЅС‚СѓСЂСѓ Р·Р°РіРѕС‚РѕРІРєРё':'Р¤СЂРµР·Р° РІС‹Р±РёСЂР°РµС‚ РјР°С‚РµСЂРёР°Р» РїРѕ С‚СЂР°РµРєС‚РѕСЂРёРё';
     }
     box(687,428,110,22,'#202a32',4);box(696,433,59,12,teal,2);ellipse(780,439,5,5,orange);
     ctx.restore();
   }
   function draw(){if(canvas.width)machine(elapsed)}
   function tick(now){if(last!==null)elapsed+=Math.min(now-last,80);last=now;draw();frame=requestAnimationFrame(tick);}
-  function sync(){cancelAnimationFrame(frame);last=null;button.textContent=paused?'Пуск':'Пауза';scene.classList.toggle('paused',paused);button.setAttribute('aria-pressed',String(paused));draw();if(!paused&&visible&&!document.hidden)frame=requestAnimationFrame(tick);}
+  function sync(){cancelAnimationFrame(frame);last=null;button.textContent=paused?'РџСѓСЃРє':'РџР°СѓР·Р°';scene.classList.toggle('paused',paused);button.setAttribute('aria-pressed',String(paused));draw();if(!paused&&visible&&!document.hidden)frame=requestAnimationFrame(tick);}
   button.addEventListener('click',()=>{paused=!paused;sync();});
   motion.addEventListener('change',()=>{paused=motion.matches;sync();});
   document.addEventListener('visibilitychange',sync);
