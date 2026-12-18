@@ -6,15 +6,13 @@ export function estimate({amount,quantity,rate,setup,waste,kind}) {
 }
 if(typeof document!=='undefined') {
 const section=document.createElement('section');
-section.className='shell section calculator';section.id='calculator';
-section.innerHTML=`<div class="section-head"><div><span class="eyebrow">Предварительная стоимость</span><h2>Калькулятор</h2></div><p>Введите вес детали или время работы станка и получите предварительный ориентир.</p></div>
-<div class="calc-notice"><strong>Стартовые тарифы FabForge.</strong> Подготовка входит в итог один раз за партию. Итоговую цену мастерская подтвердит после проверки файла.</div>
-<div class="calc-layout"><form id="calcForm" class="form"><div class="field"><label for="calcKind">Технология</label><select id="calcKind"><option value="printer">3D-печать</option><option value="cnc">ЧПУ-фрезеровка</option><option value="laser">Лазерная резка</option></select></div>
+section.className='calculator';section.id='calculator';
+section.innerHTML=`<h2>Расчёт стоимости</h2><div class="chosen"></div><div class="calc-layout"><form id="calcForm" class="form"><div class="field" hidden><label for="calcKind">Технология</label><select id="calcKind"><option value="printer">3D-печать</option><option value="cnc">ЧПУ-фрезеровка</option><option value="laser">Лазерная резка</option></select></div>
 <div class="field" id="materialField"><label for="material">Пластик для FDM-печати</label><select id="material"><option>PLA</option><option>PETG</option><option>ABS</option><option>ASA</option><option>TPU</option></select></div>
 <div class="form-row"><div class="field"><label id="amountLabel" for="calcAmount">Вес одной детали, г</label><input id="calcAmount" type="number" min="0.1" max="1000000" step="any" value="50" required aria-describedby="calcHint"></div><div class="field"><label for="calcQty">Количество, шт.</label><input id="calcQty" type="number" min="1" max="10000" step="1" value="1" required></div></div><p id="calcHint" class="form-note">Вес можно узнать в слайсере. Укажите расход материала с учётом поддержек.</p>
-<details class="calc-settings"><summary>Тарифы и допущения</summary><div class="form-row"><div class="field"><label id="rateLabel" for="calcRate">Тариф, BYN / г</label><input id="calcRate" type="number" min="0.001" max="1000000" step="any" value="0.45" readonly></div><div class="field"><label for="calcSetup">Подготовка заказа, BYN</label><input id="calcSetup" type="number" min="0" max="1000000" step="any" value="10" readonly></div></div><div class="field" id="wasteField"><label for="calcWaste">Запас на расход материала, %</label><input id="calcWaste" type="number" min="0" max="100" step="any" value="0" required></div><p class="form-note">Подготовка учитывается один раз на заказ. Заготовка для фрезеровки и лазерной резки оплачивается отдельно.</p></details></form>
-<aside class="calc-result"><span class="eyebrow">Предварительный расчёт</span><output id="calcTotal" class="calc-total" aria-live="polite"></output><p id="calcEach" class="calc-each"></p><dl class="calc-breakdown"><div><dt>Изготовление</dt><dd id="calcProduction"></dd></div><div><dt>Подготовка заказа</dt><dd id="calcPreparation"></dd></div></dl><p id="calcAssumptions" class="calc-assumptions"></p><p id="calcError" role="status" hidden></p><button id="calcAdd" type="button" class="button">Добавить расчёт в заявку</button><p class="form-note">Это ориентир по введённым данным. Модель, сложность обработки, постобработка и доставка могут изменить стоимость.</p></aside></div>`;
-document.querySelector('#process').before(section);
+<details class="calc-settings"><summary>Тарифы и параметры</summary><div class="form-row"><div class="field"><label id="rateLabel" for="calcRate">Тариф, BYN / г</label><input id="calcRate" type="number" min="0.001" max="1000000" step="any" value="0.45" readonly></div><div class="field"><label for="calcSetup">Подготовка заказа, BYN</label><input id="calcSetup" type="number" min="0" max="1000000" step="any" value="10" readonly></div></div><div class="field" id="wasteField"><label for="calcWaste">Запас на расход материала, %</label><input id="calcWaste" type="number" min="0" max="100" step="any" value="0" required></div><p class="form-note">Подготовка учитывается один раз на заказ. Заготовка для фрезеровки и лазерной резки оплачивается отдельно.</p></details></form>
+<aside class="calc-result"><span class="eyebrow">Предварительный расчёт</span><output id="calcTotal" class="calc-total" aria-live="polite"></output><p id="calcEach" class="calc-each"></p><button id="calcAdd" type="button" class="button">Добавить в заявку ↗</button><dl class="calc-breakdown"><div><dt>Изготовление</dt><dd id="calcProduction"></dd></div><div><dt>Подготовка заказа</dt><dd id="calcPreparation"></dd></div></dl><p id="calcAssumptions" class="calc-assumptions"></p><p id="calcError" role="status" hidden></p><p class="form-note">Это ориентир по введённым данным. Модель, сложность обработки, постобработка и доставка могут изменить стоимость.</p></aside></div>`;
+document.querySelector('.desk').append(section);
 
 requestAnimationFrame(()=>{if(['#process','#calculator'].includes(location.hash))document.querySelector(location.hash).scrollIntoView({behavior:'instant'});});
 
@@ -48,8 +46,18 @@ function pick(kind){
   byId('calcKind').dispatchEvent(new Event('change'));
  }
  byId('service').value=configs[kind].service;
+ document.querySelectorAll('[data-pick]').forEach(tab=>tab.setAttribute('aria-pressed',String(tab.dataset.pick===kind)));
+ document.querySelectorAll('.machine').forEach(panel=>panel.hidden=panel.querySelector('canvas').dataset.kind!==kind);
+ 
+ 
+ section.querySelector('.chosen').textContent=configs[kind].service;
 }
 update();
-if(document.body.dataset.kind)pick(document.body.dataset.kind);
+pick(document.body.dataset.kind||'printer');
+function restoreTab(){
+ const panel=document.getElementById(location.hash.slice(1));
+ if(panel?.matches('.machine'))pick(panel.querySelector('canvas').dataset.kind);
+}
+restoreTab();window.addEventListener('hashchange',restoreTab);
 document.querySelectorAll('[data-pick]').forEach(a=>a.onclick=()=>pick(a.dataset.pick));
 }

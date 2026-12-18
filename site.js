@@ -1,4 +1,3 @@
-document.querySelectorAll('[data-service]').forEach(link=>link.addEventListener('click',()=>{document.querySelector('#service').value=link.dataset.service;}));
 const form=document.querySelector('#quoteForm'),status=document.querySelector('#formStatus'),result=document.querySelector('#result'),output=document.querySelector('#requestText');
 form.addEventListener('submit',async event=>{
   event.preventDefault();
