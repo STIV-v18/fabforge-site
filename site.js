@@ -11,3 +11,9 @@ form.addEventListener('submit',async event=>{
 document.querySelector('#selectText').addEventListener('click',()=>{output.focus();output.select();});
 const calculatorScript=document.createElement('script');
 calculatorScript.type='module';calculatorScript.src='calculator.mjs';document.body.appendChild(calculatorScript);
+
+const modal=document.querySelector('#quote');
+document.querySelectorAll('a[href="#quote"]').forEach(a=>a.onclick=e=>{e.preventDefault();modal.showModal()});
+modal.querySelector('.close').onclick=()=>modal.close();
+if(location.hash==='#quote')modal.showModal();
+modal.onclose=()=>{if(location.hash==='#quote')history.replaceState(null,'',location.pathname+location.search)};

@@ -67,5 +67,5 @@ document.querySelectorAll('canvas[data-kind]').forEach(canvas => {
   document.addEventListener('visibilitychange',sync);
   new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;sync();}).observe(canvas);
   new ResizeObserver(()=>{const dpr=Math.min(devicePixelRatio||1,2),w=canvas.clientWidth;canvas.width=Math.round(w*dpr);canvas.height=Math.round(w*.56*dpr);ctx.setTransform(w*dpr/1000,0,0,w*dpr/1000,0,0);draw();}).observe(canvas);
-  elapsed=motion.matches?6500:0;sync();
+  elapsed=6500;sync();
 });
