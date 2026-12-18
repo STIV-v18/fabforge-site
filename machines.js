@@ -5,7 +5,7 @@ document.querySelectorAll('canvas[data-kind]').forEach(canvas => {
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const button = scene.querySelector('button');
   let paused = motion.matches, visible = true, elapsed = 0, last = null, frame;
-  const orange = '#ff773d', teal = '#83e5dc';
+  const orange = '#ff773d', teal = '#a9c7ff';
   function box(x,y,w,h,color,r=5){ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill();}
   function line(points,color,width=2){ctx.strokeStyle=color;ctx.lineWidth=width;ctx.lineJoin='round';ctx.lineCap='round';ctx.beginPath();points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.stroke();}
   function ellipse(x,y,rx,ry,color){ctx.fillStyle=color;ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.fill();}
@@ -30,7 +30,7 @@ document.querySelectorAll('canvas[data-kind]').forEach(canvas => {
       const count=Math.floor(progress*56);box(360,399,280,8,'#7c8b96',4);
       for(let i=0;i<count;i++){
         const half=42+23*Math.sin(i/15)+i*.1;
-        box(500-half,394-i*3.1,half*2,3.8,i%2?'#f88b56':'#c74b20',1);
+        box(500-half,394-i*3.1,half*2,3.8,i%2?'#76f1ed':'#208eae',1);
       }
       const y=390-count*3.1, x=500+Math.sin(t/180)*(42+23*Math.sin(count/15));
       box(218,y-50,565,11,'#627480');box(x-24,y-73,48,53,'#242f39',8);box(x-15,y-64,30,9,teal,3);
